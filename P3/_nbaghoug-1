@@ -14,6 +14,11 @@ configure terminal
 hostname nbaghoug-1
 no ipv6 forwarding
 !
+! Clear default routing instances inherited from P1 base image (frr.conf)
+no router bgp 65001
+no router ospf
+no router isis 1
+!
 ! Loopback interface used as BGP router-id and update-source
 interface lo
  ip address 1.1.1.1/32
