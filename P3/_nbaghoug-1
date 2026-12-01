@@ -2,17 +2,23 @@
 # Start FRR routing daemons if not already running
 /usr/lib/frr/frrinit.sh start 2>/dev/null || true
 
-# Start FRR routing configuration via vtysh
+# Ensure loopback and transit interfaces to all 3 Leaves are administratively UP
+ip link set dev lo up
+ip link set dev eth0 up
+ip link set dev eth1 up
+ip link set dev eth2 up
+
+# Start FRR routing configuration via vtysh (use '!' for vtysh comments, not '#')
 vtysh << EOF
 configure terminal
 hostname nbaghoug-1
 no ipv6 forwarding
 !
-# Loopback interface used as BGP router-id and update-source
+! Loopback interface used as BGP router-id and update-source
 interface lo
  ip address 1.1.1.1/32
 !
-# Point-to-point /30 links to the 3 Leaf routers
+! Point-to-point /30 links to the 3 Leaf routers
 interface eth0
  ip address 10.1.1.1/30
 interface eth1
@@ -20,18 +26,20 @@ interface eth1
 interface eth2
  ip address 10.1.1.9/30
 !
-# OSPF Underlay: advertise all loopbacks and /30 links in Area 0
+! OSPF Underlay: advertise all loopbacks and /30 links in Area 0
 router ospf
+ ospf router-id 1.1.1.1
  network 0.0.0.0/0 area 0
 !
-# iBGP AS 1 with dynamic peer-group for all Leaves in 1.1.1.0/24
+! iBGP AS 1 with dynamic peer-group for all Leaves in 1.1.1.0/24
 router bgp 1
+ bgp router-id 1.1.1.1
  neighbor ibgp peer-group
  neighbor ibgp remote-as 1
  neighbor ibgp update-source lo
  bgp listen range 1.1.1.0/24 peer-group ibgp
  !
- # Enable EVPN control plane and act as Route Reflector for all Leaves
+ ! Enable EVPN control plane and act as Route Reflector for all Leaves
  address-family l2vpn evpn
   neighbor ibgp activate
   neighbor ibgp route-reflector-client

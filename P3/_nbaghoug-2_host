@@ -1,4 +1,4 @@
 #!/bin/sh
-# Assign IP 20.1.1.2/24 to eth0 and bring interface up
-ip addr add 20.1.1.2/24 dev eth0
+# Assign IP 20.1.1.2/24 to eth0 idempotently and bring interface up
+ip addr replace 20.1.1.2/24 dev eth0
 ip link set dev eth0 up
