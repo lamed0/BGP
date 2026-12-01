@@ -1,0 +1,4 @@
+#!/bin/sh
+# Assign IP 20.1.1.1/24 to eth1 idempotently and bring interface up
+ip addr replace 20.1.1.1/24 dev eth1
+ip link set dev eth1 up
