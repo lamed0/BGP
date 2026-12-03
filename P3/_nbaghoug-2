@@ -1,6 +1,6 @@
 #!/bin/sh
 # Start FRR routing daemons if not already running
-/usr/lib/frr/frrinit.sh start 2>/dev/null || true
+pgrep -x watchfrr >/dev/null 2>&1 || /usr/lib/frr/frrinit.sh start 2>/dev/null || true
 
 # 1. Create Linux bridge (br0) and EVPN-controlled VXLAN interface (vxlan10, VNI 10) idempotently
 ip link show br0 >/dev/null 2>&1 || ip link add br0 type bridge
