@@ -1,6 +1,6 @@
 #!/bin/sh
 # Start FRR routing daemons if not already running
-/usr/lib/frr/frrinit.sh start 2>/dev/null || true
+pgrep -x watchfrr >/dev/null 2>&1 || /usr/lib/frr/frrinit.sh start 2>/dev/null || true
 
 # Ensure loopback and transit interfaces to all 3 Leaves are administratively UP
 ip link set dev lo up

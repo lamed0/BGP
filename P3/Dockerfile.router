@@ -1,0 +1,16 @@
+# Build Part 3 router image on top of Part 1 base router image (FRRouting)
+FROM router-mlamrani:latest
+
+# Copy the 4 Part 3 router scripts and the auto-configuration wrapper
+COPY _nbaghoug-1 _nbaghoug-2 _nbaghoug-3 _nbaghoug-4 /usr/local/bin/
+COPY router-setup.sh /usr/local/bin/router-setup.sh
+
+# Ensure all scripts are executable
+RUN chmod +x /usr/local/bin/_nbaghoug-1 \
+             /usr/local/bin/_nbaghoug-2 \
+             /usr/local/bin/_nbaghoug-3 \
+             /usr/local/bin/_nbaghoug-4 \
+             /usr/local/bin/router-setup.sh
+
+# Run Part 3 auto-configuration on boot, then keep an interactive shell for GNS3
+CMD ["/bin/sh", "-c", "/usr/local/bin/router-setup.sh && exec /bin/bash"]
